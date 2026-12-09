@@ -11,7 +11,7 @@ on:
       graphify_version:
         description: "Pinned graphifyy package version"
         required: true
-        default: "0.9.37"
+        default: "0.9.129"
         type: string
 
 permissions:
