@@ -1,5 +1,7 @@
 # Reproducibility findings
 
+The published packs were rebuilt with Graphify 0.9.129 on 2026-12-10. The comparison below was made earlier with Graphify 0.9.37 and has not been repeated on the newer version.
+
 Two full WordPress 7.0.3 builds were run on the same machine with Graphify 0.9.37 and the same verified source archive.
 
 | Observation | First build | Second build | Published build |

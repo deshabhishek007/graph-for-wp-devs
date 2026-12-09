@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v10.0.1
       - name: Install Graphify
-        run: uv tool install graphifyy==0.9.37
+        run: uv tool install graphifyy==0.9.129
       - name: Check shell syntax
         run: |
           for script in scripts/*.sh scripts/lib/*.sh; do

@@ -18,7 +18,7 @@ WordPress core for a given release is the same for everyone. Graph for WP Devs a
 
 ## Try it in a minute
 
-You need Git, curl, jq, tar, Python 3.10+, [uv](https://docs.astral.sh/uv/), and either `sha256sum` or `shasum`.
+You need Git, curl, jq, tar, Python 3.11.5+, [uv](https://docs.astral.sh/uv/), and either `sha256sum` or `shasum`.
 
 ```bash
 uv tool install graphifyy
@@ -30,10 +30,10 @@ cd graph-for-wp-devs
 `latest` resolves to the newest stable release through WordPress.org's version-check API. The query returns the functions and files connected to `wp_insert_post`, each with its source location:
 
 ```text
-NODE wp_insert_post() [src=wp-includes/post.php loc=L4839 community=Community 12]
-NODE current_user_can() [src=wp-includes/capabilities.php loc=L913 community=Community 2]
-NODE get_post() [src=wp-includes/post.php loc=L1146 community=Community 7]
-NODE wp_update_post() [src=wp-includes/post.php loc=L5568 community=Community 7]
+NODE wp_insert_post() [src=wp-includes/post.php loc=L4839 community=Community 3]
+NODE wp_after_insert_post() [src=wp-includes/post.php loc=L6217 community=Community 3]
+NODE wp_insert_attachment() [src=wp-includes/post.php loc=L7015 community=Community 124]
+NODE wp_update_post() [src=wp-includes/post.php loc=L5568 community=Community 3]
 ...
 ```
 
@@ -47,15 +47,15 @@ To target a specific release, name it:
 
 | WordPress | Nodes | Edges | Source files verified |
 | --- | ---: | ---: | ---: |
-| [7.2](packs/wordpress/7.2/) | 25,545 | 55,579 | 4,127 |
-| [7.1.5](packs/wordpress/7.1.5/) | 24,218 | 53,045 | 3,783 |
-| [7.1.4](packs/wordpress/7.1.4/) | 24,210 | 53,002 | 3,782 |
-| [7.1.3](packs/wordpress/7.1.3/) | 24,206 | 52,978 | 3,782 |
-| [7.1](packs/wordpress/7.1/) | 24,201 | 52,939 | 3,782 |
-| [7.0.4](packs/wordpress/7.0.4/) | 23,623 | 51,885 | 3,945 |
-| [7.0.3](packs/wordpress/7.0.3/) | 23,623 | 51,883 | 3,945 |
+| [7.2](packs/wordpress/7.2/) | 26,701 | 67,205 | 4,127 |
+| [7.1.5](packs/wordpress/7.1.5/) | 25,323 | 64,422 | 3,783 |
+| [7.1.4](packs/wordpress/7.1.4/) | 25,311 | 64,370 | 3,782 |
+| [7.1.3](packs/wordpress/7.1.3/) | 25,305 | 64,342 | 3,782 |
+| [7.1](packs/wordpress/7.1/) | 25,300 | 64,292 | 3,782 |
+| [7.0.4](packs/wordpress/7.0.4/) | 24,730 | 63,053 | 3,945 |
+| [7.0.3](packs/wordpress/7.0.3/) | 24,730 | 63,050 | 3,945 |
 
-Every pack was built with Graphify 0.9.37. The `packs/wordpress/` folder is the source of truth; each pack's `manifest.json` records these figures. Need a release that is not listed? [Open an issue](https://github.com/deshabhishek007/graph-for-wp-devs/issues) or build it yourself with the steps below.
+Every pack was built with Graphify 0.9.129. The `packs/wordpress/` folder is the source of truth; each pack's `manifest.json` records these figures. Need a release that is not listed? [Open an issue](https://github.com/deshabhishek007/graph-for-wp-devs/issues) or build it yourself with the steps below.
 
 ## Who it is for
 
@@ -65,9 +65,13 @@ Every pack was built with Graphify 0.9.37. The `packs/wordpress/` folder is the 
 
 ## What you can ask
 
-Three Graphify commands cover most questions. Each takes the pack's `graph.json`.
+A few Graphify commands cover most questions. Each takes the pack's `graph.json`.
 
 ```bash
+# Where is it defined, and what calls it? One file:line per result.
+graphify def "wp_insert_post" --graph packs/wordpress/7.2/graph.json
+graphify callers "wp_insert_post" --graph packs/wordpress/7.2/graph.json
+
 # What is this symbol and what is it connected to?
 graphify explain "WP_REST_Server" --graph packs/wordpress/7.2/graph.json
 
@@ -83,9 +87,9 @@ graphify path "register_rest_route" "WP_REST_Server" --undirected --graph packs/
 ```text
 Node: WP_REST_Server
   Source:    wp-includes/rest-api/class-wp-rest-server.php L48
-  Degree:    43
+  Degree:    41
 
-Connections (43):
+Connections (41):
   --> .serve_request() [method] [EXTRACTED] wp-includes/rest-api/class-wp-rest-server.php:L333
   --> .dispatch() [method] [EXTRACTED] wp-includes/rest-api/class-wp-rest-server.php:L1224
   ...
