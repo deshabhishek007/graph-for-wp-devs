@@ -1,105 +1,101 @@
 # Graph for WP Devs
 
-Pre-built, versioned WordPress code knowledge graphs for developers and AI coding agents.
+**A map of WordPress core for AI coding agents and the developers who work with them.**
 
-Graph for WP Devs analyses an official WordPress release once with [Graphify](https://graphify.com/) and packages the result as reusable, provider-independent data. A developer, CLI, IDE, MCP client, Codex, Claude Code, or Gemini CLI can all read the same `graph.json`.
+Graph for WP Devs publishes a ready-made code knowledge graph for each official WordPress release. Pick the pack for your WordPress version, ask it how core fits together, and read only the source files that matter.
 
 ```text
-official WordPress release → Graphify analysis → versioned graph pack → consumers
+official WordPress release → Graphify analysis → versioned graph pack → your agent, CLI or tool
 ```
 
-## What problem does this solve?
+## Why this exists
 
-AI coding agents repeatedly search and read WordPress core to rediscover architecture that is identical for everyone targeting the same release. A graph pack preserves structural relationships once, narrows later source inspection, and makes the result shareable.
+Ask an AI coding agent what calls `wp_insert_post` and it searches and reads WordPress core to work out the answer. The next session does the same work again. So does every other developer's agent.
 
-This project provides:
+WordPress core for a given release is the same for everyone. Graph for WP Devs analyses each release once with [Graphify](https://graphify.com/) and publishes the result as a versioned, checksummed pack. Claude Code, Codex, Gemini CLI, a shell script or your own tool can all read the same `graph.json`.
 
-- WordPress core knowledge graphs and architecture reports;
-- versioned, checksummed graph packs with machine-readable manifests;
-- reproducible download, build, query, and verification scripts;
-- project-scoped Codex, Claude Code, and Gemini CLI support;
-- a stable base for future MCP, IDE, and developer tools.
+## Try it in a minute
 
-It is not WordPress documentation, a live WordPress runtime, a remote execution or database tool, an AI model, or proof of dynamic runtime behavior. It is not tied to one AI vendor and does not replace Novamira or another runtime WordPress MCP.
-
-## Quick start
-
-Prerequisites are Git, curl, jq, Python 3.10+, uv, tar, and either `sha256sum` or `shasum`. Install Graphify in your user tool environment:
+You need Git, curl, jq, tar, Python 3.10+, [uv](https://docs.astral.sh/uv/), and either `sha256sum` or `shasum`.
 
 ```bash
 uv tool install graphifyy
-graphify --version
-graphify --help
-```
-
-Then clone and query a published pack:
-
-```bash
 git clone https://github.com/deshabhishek007/graph-for-wp-devs.git
 cd graph-for-wp-devs
 ./scripts/query.sh latest "wp_insert_post"
-./scripts/query.sh 7.0.3 "WP_Query"
 ```
 
-`latest` is resolved at run time from WordPress.org's stable version-check API. Pre-releases, nightly builds, trunk, and invalid historical versions are rejected; the command never silently falls back.
+`latest` resolves to the newest stable release through WordPress.org's version-check API. The query returns the functions and files connected to `wp_insert_post`, each with its source location:
 
-Build and verify a pack locally:
+```text
+NODE wp_insert_post() [src=wp-includes/post.php loc=L4839 community=Community 12]
+NODE current_user_can() [src=wp-includes/capabilities.php loc=L913 community=Community 2]
+NODE get_post() [src=wp-includes/post.php loc=L1146 community=Community 7]
+NODE wp_update_post() [src=wp-includes/post.php loc=L5568 community=Community 7]
+...
+```
+
+To target a specific release, name it:
 
 ```bash
-./scripts/build-pack.sh latest
-./scripts/verify-pack.sh latest
+./scripts/query.sh 7.1.5 "WP_Query"
 ```
 
-Graph generation uses Graphify's local code-only AST extraction, excluding bundled themes and plugins. No LLM API key is required for this build mode.
+## Available packs
 
-## Pack format
+| WordPress | Nodes | Edges | Source files verified |
+| --- | ---: | ---: | ---: |
+| [7.2](packs/wordpress/7.2/) | 25,545 | 55,579 | 4,127 |
+| [7.1.5](packs/wordpress/7.1.5/) | 24,218 | 53,045 | 3,783 |
+| [7.1.4](packs/wordpress/7.1.4/) | 24,210 | 53,002 | 3,782 |
+| [7.1.3](packs/wordpress/7.1.3/) | 24,206 | 52,978 | 3,782 |
+| [7.1](packs/wordpress/7.1/) | 24,201 | 52,939 | 3,782 |
+| [7.0.4](packs/wordpress/7.0.4/) | 23,623 | 51,885 | 3,945 |
+| [7.0.3](packs/wordpress/7.0.3/) | 23,623 | 51,883 | 3,945 |
 
-Every `packs/wordpress/<VERSION>/` directory contains:
+Every pack was built with Graphify 0.9.37. The `packs/wordpress/` folder is the source of truth; each pack's `manifest.json` records these figures. Need a release that is not listed? [Open an issue](https://github.com/deshabhishek007/graph-for-wp-devs/issues) or build it yourself with the steps below.
 
-| File | Purpose |
-| --- | --- |
-| `manifest.json` | Version, provenance, tool version, licences, statistics, and file hashes |
-| `graph.json` | Graphify's reusable machine-readable graph |
-| `GRAPH_REPORT.md` | Human-readable architecture report |
-| `checksums.sha256` | Integrity hashes for pack content |
-| `TEST_RESULTS.md` | Concise representative query results and limitations |
+## Who it is for
 
-The public contract is [schema/manifest.schema.json](schema/manifest.schema.json). Third-party tools should select a version, validate the manifest, verify hashes, and then consume the file named by `files.graph.path`. The graph remains Graphify-native in the first release; no LLM-specific transformed copy is created.
+- **Plugin and theme developers** who use an AI coding agent and want its answers about core to start from structure, not from a fresh search.
+- **Tool builders** who want versioned WordPress core data for an MCP server, an IDE extension or a CLI, with a manifest and schema they can validate.
+- **Anyone learning core** who wants to see what a function calls, what calls it, and which file it lives in.
 
-Direct Graphify use is also possible:
+## What you can ask
+
+Three Graphify commands cover most questions. Each takes the pack's `graph.json`.
 
 ```bash
-graphify explain "WP_REST_Server" --graph packs/wordpress/7.0.3/graph.json
-graphify path "register_rest_route" "WP_REST_Server" --graph packs/wordpress/7.0.3/graph.json
+# What is this symbol and what is it connected to?
+graphify explain "WP_REST_Server" --graph packs/wordpress/7.2/graph.json
+
+# What surrounds this topic?
+graphify query "wp_remote_get HTTP transport" --graph packs/wordpress/7.2/graph.json
+
+# How are two symbols connected?
+graphify path "register_rest_route" "WP_REST_Server" --undirected --graph packs/wordpress/7.2/graph.json
 ```
 
-Read `GRAPH_REPORT.md` for broad navigation. Inspect the matching pristine source under `build/sources/` after a local build when exact implementation details matter.
+`explain` output looks like this:
 
-## Build and provenance
+```text
+Node: WP_REST_Server
+  Source:    wp-includes/rest-api/class-wp-rest-server.php L48
+  Degree:    43
 
-`download-wordpress.sh` obtains the official tar archive from `wordpress.org`, validates its server-supplied Content-MD5 when present, extracts it without modification, and verifies every published file checksum through the official WordPress checksum API. Pristine source, archives, provenance records, and temporary analysis workspaces stay under ignored `build/` paths.
-
-`build-pack.sh` copies core into a separate analysis workspace, excludes `wp-content/plugins` and `wp-content/themes`, runs Graphify code-only extraction, creates an unlabelled architecture clustering without LLM calls, and emits the portable pack.
-
-The manifest's build-clock `generated_at` field is intentionally outside `graph.json` and changes between ordinary builds. Set `SOURCE_DATE_EPOCH` to make that metadata deterministic:
-
-```bash
-SOURCE_DATE_EPOCH=0 ./scripts/build-pack.sh 7.0.3
+Connections (43):
+  --> .serve_request() [method] [EXTRACTED] wp-includes/rest-api/class-wp-rest-server.php:L333
+  --> .dispatch() [method] [EXTRACTED] wp-includes/rest-api/class-wp-rest-server.php:L1224
+  ...
 ```
 
-Graphify's community clustering is not currently byte-for-byte deterministic even with the same source, tool version, and environment. In the first WordPress 7.0.3 comparison, node and edge counts were stable while community count, assignments, report, and graph SHA-256 changed. Machine-specific report headings are normalized, but Graphify's graph content is otherwise retained. See [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
+Graphify tags each relationship as `EXTRACTED` (read directly from the code) or `INFERRED`. Treat inferred links as leads to check in the source.
 
-## Codex, Claude Code, and Gemini CLI
+For a broad view of a release, read the pack's `GRAPH_REPORT.md`.
 
-Install and authenticate at least one supported agent: [Codex CLI](https://developers.openai.com/codex/cli/), [Claude Code](https://code.claude.com/docs/en/getting-started), or [Gemini CLI](https://github.com/google-gemini/gemini-cli). Then install Graphify, clone this repository, and start your preferred agent from the repository root:
+## Use it with Claude Code, Codex or Gemini CLI
 
-```bash
-uv tool install graphifyy
-git clone https://github.com/deshabhishek007/graph-for-wp-devs.git
-cd graph-for-wp-devs
-```
-
-The project-scoped integrations are already committed. Codex reads `AGENTS.md` and `.codex/`, Claude Code reads `CLAUDE.md` and `.claude/`, and Gemini CLI reads `GEMINI.md` and `.gemini/`. Start one of them normally:
+The project-scoped integrations are committed, so there is nothing to configure. Codex reads `AGENTS.md` and `.codex/`, Claude Code reads `CLAUDE.md` and `.claude/`, and Gemini CLI reads `GEMINI.md` and `.gemini/`. Start your agent from the repository root:
 
 ```bash
 codex   # Codex CLI
@@ -107,22 +103,14 @@ claude  # Claude Code
 gemini  # Gemini CLI
 ```
 
-Then ask a version-specific question, for example:
+Then ask a version-specific question:
 
 ```text
-For WordPress 7.0.3, use the matching graph pack to explain what calls
+For WordPress 7.2, use the matching graph pack to explain what calls
 wp_insert_post, then inspect source only where static analysis is insufficient.
 ```
 
-Maintainers can regenerate or upgrade the committed integrations with Graphify's project-scoped installer:
-
-```bash
-graphify install --project --platform codex
-graphify install --project --platform claude
-graphify install --project --platform gemini
-```
-
-After regeneration, review hook command paths before committing so they remain portable across machines.
+All three agents read the same `packs/wordpress/<VERSION>/graph.json`. There is no separate graph format per agent. See the examples for [Codex](examples/codex/README.md), [Claude Code](examples/claude-code/README.md) and [Gemini CLI](examples/gemini/README.md).
 
 The intended flow is:
 
@@ -130,11 +118,62 @@ The intended flow is:
 target WordPress version → matching pack → Graphify query → targeted source inspection
 ```
 
-All three agents consume the same file under `packs/wordpress/<VERSION>/graph.json`. They do not maintain separate graph formats. See the focused examples for [Codex](examples/codex/README.md), [Claude Code](examples/claude-code/README.md), and [Gemini CLI](examples/gemini/README.md).
+Maintainers can regenerate the committed integrations with Graphify's installer:
+
+```bash
+graphify install --project --platform codex
+graphify install --project --platform claude
+graphify install --project --platform gemini
+```
+
+After regeneration, review hook command paths before committing so they stay portable across machines.
+
+## What is in a pack
+
+Every `packs/wordpress/<VERSION>/` directory contains:
+
+| File | Purpose |
+| --- | --- |
+| `manifest.json` | Version, provenance, tool version, licences, statistics and file hashes |
+| `graph.json` | Graphify's machine-readable graph |
+| `GRAPH_REPORT.md` | Human-readable architecture report |
+| `checksums.sha256` | Integrity hashes for pack content |
+| `TEST_RESULTS.md` | Representative query results and limitations |
+
+The public contract is [schema/manifest.schema.json](schema/manifest.schema.json). A third-party tool should select a version, validate the manifest, verify the hashes, and then read the file named by `files.graph.path`. The graph stays in Graphify's native format; no LLM-specific copy is created.
+
+## Why you can trust a pack
+
+- **Official source only.** `download-wordpress.sh` fetches the release archive from `wordpress.org` and extracts it without modification.
+- **Every file checked.** Each extracted core file is verified against WordPress.org's checksum API. The archive's Content-MD5 is validated when the server supplies it.
+- **No LLM in the build.** Graphify runs local, code-only AST extraction, and the clustering step makes no LLM calls. No API key is needed.
+- **Core only.** `wp-content/plugins` and `wp-content/themes` are excluded from analysis.
+- **Checked on every change.** CI validates each manifest against the schema, re-checks the SHA-256 hashes, and runs a `graphify explain` lookup against every pack.
+
+## Build a pack yourself
+
+```bash
+./scripts/build-pack.sh latest
+./scripts/verify-pack.sh latest
+```
+
+Replace `latest` with any stable version, for example `7.1.5`. Pre-releases, nightly builds, trunk and invalid versions are rejected; the scripts never fall back to a different version. A build took about two minutes per release on an 8 GB MacBook.
+
+Pristine source, archives, provenance records and temporary workspaces stay under ignored `build/` paths. After a local build, the matching source is at `build/sources/` for when you need exact implementation details.
+
+### Reproducibility
+
+The manifest's `generated_at` field changes between ordinary builds. Set `SOURCE_DATE_EPOCH` to make it deterministic:
+
+```bash
+SOURCE_DATE_EPOCH=0 ./scripts/build-pack.sh 7.2
+```
+
+Graphify's community clustering is not byte-for-byte deterministic, even with the same source, tool version and environment. In the first WordPress 7.0.3 comparison, node and edge counts were stable while the community count, assignments, report and graph SHA-256 changed. See [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
 ## Map and hands
 
-Graph for WP Devs is the map: knowledge, architecture, relationships, call paths, code structure, and version-specific context. A runtime WordPress MCP is the hands: live-site access, file and database changes, PHP execution, plugin activation, and runtime testing.
+Graph for WP Devs is the map: architecture, relationships, call paths, code structure and version-specific context. A runtime WordPress MCP is the hands: live-site access, file and database changes, PHP execution, plugin activation and runtime testing.
 
 ```text
                    AI agent
@@ -148,12 +187,44 @@ Graph for WP Devs is the map: knowledge, architecture, relationships, call paths
                 implement/test
 ```
 
-They complement one another. A future MCP layer here should remain a thin consumer of versioned packs, exposing operations such as symbol lookup, neighbours, callers, callees, and paths without replacing the pack as the core data model.
+The two complement each other. This project does not replace Novamira or another runtime WordPress MCP. A future MCP layer here should stay a thin consumer of versioned packs, exposing operations such as symbol lookup, neighbours, callers, callees and paths.
 
 ## Limitations
 
-Static analysis can be incomplete around hooks and dynamic hook names, `call_user_func`, closures, reflection, runtime callbacks, generated class/function names, dynamic includes, database-driven behavior, and plugin/theme interactions. Graphify marks relationship provenance, but a graph relationship does not prove runtime behavior. Use targeted source inspection and a live WordPress environment where correctness depends on runtime state.
+A graph relationship does not prove runtime behavior. Static analysis can be incomplete around:
 
-## Contributing and security
+- hooks and dynamic hook names;
+- `call_user_func`, closures, reflection and runtime callbacks;
+- generated class and function names, and dynamic includes;
+- database-driven behavior;
+- plugin and theme interactions.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Repository tooling is Apache-2.0 licensed. WordPress-derived pack data records WordPress's GPL-2.0-or-later provenance in each manifest.
+Use targeted source inspection, and a live WordPress environment where correctness depends on runtime state.
+
+## FAQ
+
+**Do I need an API key or a paid service?**
+No. Querying a pack and building one both run locally.
+
+**Is this WordPress documentation?**
+No. It is structural data extracted from core code. It is also not a live WordPress runtime, a database tool or an AI model.
+
+**Does it cover plugins, themes or WooCommerce?**
+No. Packs cover WordPress core only.
+
+**Which WordPress versions are supported?**
+Official stable releases with published checksums. Alpha, beta, RC, nightly and trunk builds are excluded.
+
+**Can I use the packs in my own tool?**
+Yes. Validate `manifest.json` against the schema, verify the hashes, and read `graph.json`. Pack data is GPL-2.0-or-later; the scripts and schema are Apache-2.0.
+
+**Is it tied to one AI vendor?**
+No. The pack is plain data. Any agent or program that can read JSON or run the `graphify` CLI can use it.
+
+## Contributing, security and licences
+
+Contributions to scripts, schemas, documentation and versioned packs are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Repository tooling is licensed under Apache-2.0. WordPress-derived pack data records WordPress's GPL-2.0-or-later provenance in each manifest. Graphs and reports are generated with [Graphify](https://github.com/Graphify-Labs/graphify) (Apache-2.0).
+
+If a pack saved you a search, star the repository so other WordPress developers can find it.
