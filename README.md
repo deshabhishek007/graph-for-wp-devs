@@ -8,6 +8,8 @@ Graph for WP Devs publishes a ready-made code knowledge graph for each official 
 official WordPress release → Graphify analysis → versioned graph pack → your agent, CLI or tool
 ```
 
+![Terminal demo: graphify explain shows what wp_insert_post calls in the WordPress 7.2 pack, with a source location for each connection](assets/demo.gif)
+
 ## Why this exists
 
 Ask an AI coding agent what calls `wp_insert_post` and it searches and reads WordPress core to work out the answer. The next session does the same work again. So does every other developer's agent.
