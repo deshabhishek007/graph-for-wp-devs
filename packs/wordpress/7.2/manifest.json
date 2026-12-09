@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "pack_type": "wordpress-core",
+  "wordpress_version": "7.2",
+  "graphify": {
+    "version": "0.9.37",
+    "package": "graphifyy",
+    "license": "Apache-2.0",
+    "build_mode": "code-only"
+  },
+  "generated_at": "2026-12-09T17:47:57Z",
+  "source": {
+    "project": "WordPress",
+    "provider": "wordpress.org",
+    "archive": "https://wordpress.org/wordpress-7.2.tar.gz",
+    "archive_sha256": "acacf7a3a824549863e0815ad0f6b2733af8e57483957d44144bf1ba0fa8fc40",
+    "archive_content_md5": null,
+    "checksum_api": "https://api.wordpress.org/core/checksums/1.0/?version=7.2&locale=en_US",
+    "verified_files": 4127,
+    "license": "GPL-2.0-or-later"
+  },
+  "files": {
+    "graph": {
+      "path": "graph.json",
+      "sha256": "e7a81923f0356212e772c5751504b9cea5a7a4161a08596296638da8b8356a7c"
+    },
+    "report": {
+      "path": "GRAPH_REPORT.md",
+      "sha256": "790ba5ac210911282f91fab8030ae54de1bd1e92cd7b62192ce8b0827714c5ef"
+    },
+    "test_results": {
+      "path": "TEST_RESULTS.md",
+      "sha256": "1614eb76b8ba8a4f4aa43db8a65a8bbdd8ecb768d5d6930b60258249ba1ae7bc"
+    }
+  },
+  "statistics": {
+    "nodes": 25545,
+    "edges": 55579,
+    "payload_bytes": 32934755
+  },
+  "reproducibility": {
+    "core_graph_expected_deterministic": false,
+    "generated_at_source": "build-clock",
+    "known_nondeterminism": [
+      "Graphify community detection and community ID assignment"
+    ]
+  }
+}
