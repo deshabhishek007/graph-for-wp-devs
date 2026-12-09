@@ -128,6 +128,27 @@ graphify install --project --platform gemini
 
 After regeneration, review hook command paths before committing so they stay portable across machines.
 
+## Use it from your own project
+
+The committed integrations only apply when an agent starts inside this repository. An agent working in your plugin or theme repository does not know the packs exist until you tell it.
+
+Clone this repository once, anywhere on your machine. Then add a few lines to your project's `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`, replacing the path with your clone's location:
+
+```markdown
+## WordPress core questions
+
+Pre-built WordPress core knowledge graphs are at /path/to/graph-for-wp-devs.
+Before searching or reading WordPress core source:
+
+1. Find the target WordPress version (`wp core version`, or `$wp_version`
+   in `wp-includes/version.php`).
+2. Run `/path/to/graph-for-wp-devs/scripts/query.sh <VERSION> "<question>"`.
+3. Read core source only where the graph is not enough. Graph relationships
+   are static and do not prove runtime behavior.
+```
+
+`query.sh` works from any directory. If no pack exists for that version, it stops with an error and names the build command; it does not fall back to another version.
+
 ## What is in a pack
 
 Every `packs/wordpress/<VERSION>/` directory contains:
